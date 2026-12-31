@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de Sede Clínica</title>
+  <style>
+    :root {
+      --teal: #0097a7;
+      --blue: #005b9f;
+      --bg-soft: #eef6fa;
+      --card: #ffffff;
+      --text: #163244;
+      --muted: #64748b;
+      --border: #dce8ef;
+      --chip-bg: #e6f4f8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(0, 168, 198, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(0, 91, 159, 0.14), transparent 40%),
+        var(--bg-soft);
+    }
+
+    /* Vista inicial (centrada) */
+    .start-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(10, 46, 77, 0.14);
+    }
+
+    .hero-banner {
+      background: linear-gradient(125deg, #00a8b5 0%, #0077b6 55%, #004e92 100%);
+      padding: 28px 24px 30px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .logo-w {
+      height: 36px;
+      width: auto;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      margin-bottom: 10px;
+    }
+
+    .hero-banner h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .login-body {
+      padding: 26px 28px 30px;
+      text-align: center;
+    }
+
+    .login-body p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .input-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: #8899a6;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px 0 38px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      color: var(--text);
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0, 151, 167, 0.15);
+    }
+
+    .btn-primary {
+      height: 44px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0097a7, #0077b6);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover { filter: brightness(1.05); }
+
+    .error-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #b91c1c;
+      min-height: 18px;
+    }
+
+    /* Vista de resultados */
+    .results-screen { display: none; min-height: 100vh; }
+
+    .topbar {
+      background: linear-gradient(90deg, #0097a7 0%, #0066a1 100%);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 19px;
+    }
+
+    .brand .logo-w { height: 28px; margin: 0; }
+
+    .student-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .btn-link {
+      background: transparent;
+      border: 0;
+      color: #fff;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 26px auto;
+      padding: 0 20px 40px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-card h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+    }
+
+    .summary-card .meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--teal);
+      color: var(--teal);
+      background: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .rot-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--teal);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .rot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      background: var(--chip-bg);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .sede-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 12px;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .details .full { grid-column: 1 / -1; }
+    .details label { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .details span { font-weight: 600; }
+
+    @media print {
+      .topbar .btn-link, .btn-outline { display: none; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Pantalla 1: Consulta -->
+  <section id="startScreen" class="start-screen">
+    <div class="login-card">
+      <div class="hero-banner">
+        <!-- Reemplaza el src con tu data:image/png;base64,... o data:image/svg+xml;base64,... -->
+        <img
+          id="logoStart"
+          class="logo-w"
+          alt="Logo W"
+          src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgNjAiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik04IDhsMTggNDRsMTctMjcgMTcgMjdMMTggNTJMMCA4aDh6bTUwIDBsMTggNDRsMTctMjcgMTcgMjdMMTE2IDUyTDk4IDhoOHoiLz48L3N2Zz4="
+        />
+        <div class="pill">PERIODO 2027-I</div>
+        <h1>Consulta de sede clínica</h1>
+      </div>
+
+      <div class="login-body">
+        <p>Digita tu <strong>código de estudiante</strong> para consultar tu sede clínica asignada, rotación y fechas.</p>
+        <form id="searchForm" class="search-row">
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input
+              id="codigoInput"
+              type="text"
+              inputmode="numeric"
+              placeholder="Código de estudiante"
+              autocomplete="off"
+              required
+            />
+          </div>
+          <button type="submit" class="btn-primary">Consultar</button>
+        </form>
+        <div id="errorMsg" class="error-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pantalla 2: Resultados -->
+  <section id="resultsScreen" class="results-screen">
+    <header class="topbar">
+      <div class="brand">
+        <img id="logoTop" class="logo-w" alt="Logo W" />
+        <span>Sedes Clínicas</span>
+      </div>
+      <div class="student-bar">
+        <span id="barCod"></span>
+        <span>•</span>
+        <span id="barCarrera"></span>
+        <button id="btnCambiar" type="button" class="btn-link">Cambiar</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="summary-card">
+        <div>
+          <h2 id="studentName"></h2>
+          <div id="studentMeta" class="meta"></div>
+        </div>
+        <button type="button" class="btn-outline" onclick="window.print()">Imprimir / Guardar PDF</button>
+      </div>
+
+      <div id="rotacionesGrid" class="grid"></div>
+    </main>
+  </section>
+
+  <script>
+    // Pega aquí tu Base64 completo del logo W si deseas fijarlo en JS
+    const LOGO_W_BASE64 = "";
+
+    // Usa ruta relativa si sedes_clinicas.json está en el mismo repo,
+    // o la URL raw de GitHub si está en otro repositorio.
+    const DATA_URL = "./sedes_clinicas.json";
+
+    let dbPromise = null;
+
+    function aplicarLogo() {
+      if (!LOGO_W_BASE64) return;
+      const src = LOGO_W_BASE64.startsWith("data:")
+        ? LOGO_W_BASE64
+        : `data:image/png;base64,${LOGO_W_BASE64}`;
+      document.getElementById("logoStart").src = src;
+      document.getElementById("logoTop").src = src;
+    }
+
+    function cargarBase() {
+      if (!dbPromise) {
+        dbPromise = fetch(`${DATA_URL}?v=${Date.now()}`).then((res) => {
+          if (!res.ok) throw new Error("No se pudo cargar el JSON.");
+          return res.json();
+        });
+      }
+      return dbPromise;
+    }
+
+    function limpiarCodigo(valor) {
+      return String(valor || "").replace(/\D/g, "").trim();
+    }
+
+    function renderAlumno(alumno) {
+      document.getElementById("barCod").textContent = `Cód: ${alumno.codigo}`;
+      document.getElementById("barCarrera").textContent = alumno.carrera || "—";
+      document.getElementById("studentName").textContent = alumno.nombre || "Estudiante";
+      document.getElementById("studentMeta").textContent =
+        `Código: ${alumno.codigo} · Carrera: ${alumno.carrera || "—"} · Rotaciones: ${alumno.rotaciones.length}`;
+
+      const grid = document.getElementById("rotacionesGrid");
+      grid.innerHTML = alumno.rotaciones.map((r) => `
+        <article class="rot-card">
+          <div class="rot-top">
+            <span class="chip">${r.periodo || "2027-I"}</span>
+            <span class="chip">Rotación ${r.rotacion || "—"}</span>
+          </div>
+          <h3 class="sede-title">${r.sede_clinica || "Sin sede asignada"}</h3>
+          <div class="details">
+            <div class="full">
+              <label>Curso</label>
+              <span>${r.cod_curso ? `${r.cod_curso} - ` : ""}${r.curso || "—"}</span>
+            </div>
+            <div>
+              <label>Sección / Grupo</label>
+              <span>${r.seccion || "—"}${r.grupo ? ` / ${r.grupo}` : ""}</span>
+            </div>
+            <div>
+              <label>Vigencia</label>
+              <span>${r.fecha_inicio || "—"} al ${r.fecha_fin || "—"}</span>
+            </div>
+            <div class="full">
+              <label>Docente</label>
+              <span>${r.docente || "—"}</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      document.getElementById("startScreen").style.display = "none";
+      document.getElementById("resultsScreen").style.display = "block";
+    }
+
+    document.getElementById("searchForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("errorMsg");
+      errEl.textContent = "";
+
+      const codigo = limpiarCodigo(document.getElementById("codigoInput").value);
+      if (!codigo) {
+        errEl.textContent = "Ingresa un código válido.";
+        return;
+      }
+
+      try {
+        const data = await cargarBase();
+        const alumnos = data.alumnos || data;
+        const alumno = alumnos[codigo];
+
+        if (!alumno) {
+          errEl.textContent = "No se encontraron registros para ese código.";
+          return;
+        }
+        renderAlumno(alumno);
+      } catch (err) {
+        errEl.textContent = "Error al consultar la base de datos.";
+      }
+    });
+
+    document.getElementById("btnCambiar").addEventListener("click", () => {
+      document.getElementById("resultsScreen").style.display = "none";
+      document.getElementById("startScreen").style.display = "grid";
+      document.getElementById("codigoInput").value = "";
+      document.getElementById("codigoInput").focus();
+    });
+
+    aplicarLogo();
+    document.getElementById("logoTop").src = document.getElementById("logoStart").src;
+  </script>
+</body>
+</html>
