@@ -225,18 +225,13 @@
 
     .btn-outline {
       border: 1px solid var(--teal);
-      color: #fff;
-      background: linear-gradient(135deg, #0097a7, #0077b6);
-      padding: 10px 16px;
-      border-radius: 9px;
+      color: var(--teal);
+      background: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
       font-weight: 600;
       font-size: 13px;
       cursor: pointer;
-    }
-
-    .btn-outline:disabled {
-      opacity: 0.65;
-      cursor: wait;
     }
 
     .grid {
@@ -294,7 +289,6 @@
       body { background: #fff; }
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
 <body>
   <!-- Pantalla 1: Consulta -->
@@ -306,7 +300,7 @@
           id="logoStart"
           class="logo-w"
           alt="Logo W"
-          src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgNjAiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik04IDhsMTggNDRsMTctMjcgMTcgMjdMMTggNTJMMCA4aDh6bTUwIDBsMTggNDRsMTctMjcgMTcgMjdMMTE2IDUyTDk4IDhoOHoiLz48L3N2Zz4="
+          src="data:image/svg+xml;base64,u7WLwfMbCliLj7jUXu+yYjH6cfZfqNurvCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0JP/D+w4KUJasCPUAAAAAElFTkSuQmCC"
         />
         <div class="pill">PERIODO 2027-I</div>
         <h1>Consulta de sede clínica</h1>
@@ -357,7 +351,7 @@
           <h2 id="studentName"></h2>
           <div id="studentMeta" class="meta"></div>
         </div>
-        <button id="btnDescargarPdf" type="button" class="btn-outline">Descargar PDF</button>
+        <button type="button" class="btn-outline" onclick="window.print()">Imprimir / Guardar PDF</button>
       </div>
 
       <div id="rotacionesGrid" class="grid"></div>
@@ -367,10 +361,12 @@
   <script>
     // Pega aquí tu Base64 completo del logo W si deseas fijarlo en JS
     const LOGO_W_BASE64 = "";
+
+    // Usa ruta relativa si sedes_clinicas.json está en el mismo repo,
+    // o la URL raw de GitHub si está en otro repositorio.
     const DATA_URL = "./sedes_clinicas.json";
 
     let dbPromise = null;
-    let alumnoActual = null;
 
     function aplicarLogo() {
       if (!LOGO_W_BASE64) return;
@@ -396,8 +392,6 @@
     }
 
     function renderAlumno(alumno) {
-      alumnoActual = alumno;
-
       document.getElementById("barCod").textContent = `Cód: ${alumno.codigo}`;
       document.getElementById("barCarrera").textContent = alumno.carrera || "—";
       document.getElementById("studentName").textContent = alumno.nombre || "Estudiante";
@@ -437,95 +431,6 @@
       document.getElementById("resultsScreen").style.display = "block";
     }
 
-    function descargarPdfAlumno(alumno) {
-      if (!alumno) return;
-
-      const jsPDF = window.jspdf && window.jspdf.jsPDF;
-      if (!jsPDF) {
-        window.print();
-        return;
-      }
-
-      const doc = new jsPDF({ unit: "pt", format: "a4" });
-      const pageW = doc.internal.pageSize.getWidth();
-      const pageH = doc.internal.pageSize.getHeight();
-      const margin = 36;
-      let y = 0;
-
-      // Encabezado
-      doc.setFillColor(0, 119, 182);
-      doc.rect(0, 0, pageW, 78, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(17);
-      doc.text("CONSTANCIA DE SEDE CLÍNICA — PERIODO 2027-I", margin, 36);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.text(`Emitido: ${new Date().toLocaleString("es-PE")}`, margin, 56);
-
-      y = 104;
-
-      // Datos del alumno
-      doc.setFillColor(238, 246, 250);
-      doc.roundedRect(margin, y, pageW - margin * 2, 64, 8, 8, "F");
-      doc.setTextColor(22, 50, 68);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(13);
-      doc.text(alumno.nombre || "Estudiante", margin + 16, y + 24);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10.5);
-      doc.text(
-        `Código: ${alumno.codigo}   |   Carrera: ${alumno.carrera || "—"}   |   Rotaciones: ${alumno.rotaciones.length}`,
-        margin + 16,
-        y + 46
-      );
-
-      y += 86;
-
-      // Tarjetas de rotación
-      alumno.rotaciones.forEach((r, idx) => {
-        const cardH = 112;
-        if (y + cardH > pageH - 42) {
-          doc.addPage();
-          y = 44;
-        }
-
-        doc.setDrawColor(220, 232, 239);
-        doc.setFillColor(255, 255, 255);
-        doc.roundedRect(margin, y, pageW - margin * 2, cardH, 8, 8, "FD");
-
-        doc.setFillColor(0, 151, 167);
-        doc.rect(margin, y, 5, cardH, "F");
-
-        doc.setTextColor(0, 91, 159);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(9.5);
-        doc.text(
-          `${r.periodo || "2027-I"}  •  ROTACIÓN ${r.rotacion || idx + 1}`,
-          margin + 16,
-          y + 20
-        );
-
-        doc.setTextColor(22, 50, 68);
-        doc.setFontSize(13);
-        doc.text(r.sede_clinica || "Sin sede asignada", margin + 16, y + 40);
-
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(10);
-        doc.setTextColor(71, 85, 105);
-        const cursoTxt = `${r.cod_curso ? `${r.cod_curso} - ` : ""}${r.curso || "—"}`;
-        const secTxt = `${r.seccion || "—"}${r.grupo ? ` / ${r.grupo}` : ""}`;
-        doc.text(`Curso: ${cursoTxt}`, margin + 16, y + 62);
-        doc.text(`Sección / Grupo: ${secTxt}   |   Vigencia: ${r.fecha_inicio || "—"} al ${r.fecha_fin || "—"}`, margin + 16, y + 81);
-        doc.text(`Docente: ${r.docente || "—"}`, margin + 16, y + 100);
-
-        y += cardH + 14;
-      });
-
-      const nombreArchivo = `Sede_Clinica_${alumno.codigo}.pdf`;
-      doc.save(nombreArchivo);
-    }
-
     document.getElementById("searchForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const errEl = document.getElementById("errorMsg");
@@ -552,22 +457,7 @@
       }
     });
 
-    document.getElementById("btnDescargarPdf").addEventListener("click", (e) => {
-      const btn = e.currentTarget;
-      btn.disabled = true;
-      btn.textContent = "Generando PDF...";
-      try {
-        descargarPdfAlumno(alumnoActual);
-      } finally {
-        setTimeout(() => {
-          btn.disabled = false;
-          btn.textContent = "Descargar PDF";
-        }, 600);
-      }
-    });
-
     document.getElementById("btnCambiar").addEventListener("click", () => {
-      alumnoActual = null;
       document.getElementById("resultsScreen").style.display = "none";
       document.getElementById("startScreen").style.display = "grid";
       document.getElementById("codigoInput").value = "";
